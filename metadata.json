@@ -1,0 +1,6 @@
+{
+  "name": "Financial Tree - Tổng quan Cây Tài Chính",
+  "description": "Nền tảng Quản lý Tài chính Toàn diện theo Mô hình Cây Tài Chính (Financial Tree): An toàn Nền móng, Tự do Tài chính & Di sản Bền vững.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
