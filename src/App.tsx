@@ -20,6 +20,9 @@ import { TestOutModal } from './components/Modals/TestOutModal';
 import { AuthModal } from './components/Modals/AuthModal';
 import { UserProfileModal } from './components/Modals/UserProfileModal';
 import { FinancialDataInputModal } from './components/Modals/FinancialDataInputModal';
+import { InflationShieldModal } from './components/Modals/InflationShieldModal';
+import { RetirementAnnuityModal } from './components/Modals/RetirementAnnuityModal';
+import { LegacyEducationModal } from './components/Modals/LegacyEducationModal';
 import { UserNodeStore } from './store/userNodeStore';
 
 // Initial Data
@@ -49,22 +52,30 @@ import {
   CashFlowData,
   FIRECalculatorState,
   LegacySubTab,
+  SafetySubTab,
+  FreedomSubTab,
 } from './types';
 
 export default function App() {
   // Navigation & Preferences State
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('overview');
+  const [safetySubTab, setSafetySubTab] = useState<SafetySubTab>('emergency');
+  const [freedomSubTab, setFreedomSubTab] = useState<FreedomSubTab>('fire');
   const [legacySubTab, setLegacySubTab] = useState<LegacySubTab>('growth');
+  const [navTimestamp, setNavTimestamp] = useState<number>(Date.now());
   const [language, setLanguage] = useState<Language>('vi');
   const [currency, setCurrency] = useState<Currency>('USD');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const handleNavigate = (screen: ScreenType, subTab?: LegacySubTab) => {
+  const handleNavigate = (screen: ScreenType, subTab?: any) => {
     setCurrentScreen(screen);
     if (subTab) {
-      setLegacySubTab(subTab);
+      if (screen === 'safety') setSafetySubTab(subTab);
+      else if (screen === 'freedom') setFreedomSubTab(subTab);
+      else if (screen === 'legacy') setLegacySubTab(subTab);
     }
+    setNavTimestamp(Date.now());
   };
 
   // Financial Data State
@@ -92,6 +103,9 @@ export default function App() {
   const [legalModalOpen, setLegalModalOpen] = useState(false);
   const [firstPrinciplesModalOpen, setFirstPrinciplesModalOpen] = useState(false);
   const [selectedPrincipleId, setSelectedPrincipleId] = useState<string | undefined>(undefined);
+  const [inflationModalOpen, setInflationModalOpen] = useState(false);
+  const [annuityModalOpen, setAnnuityModalOpen] = useState(false);
+  const [legacyEduModalOpen, setLegacyEduModalOpen] = useState(false);
 
   // User Guide Modal State
   const [userGuideOpen, setUserGuideOpen] = useState(false);
@@ -204,6 +218,8 @@ export default function App() {
                 onOpenLegalModal={() => setLegalModalOpen(true)}
                 currency={currency}
                 language={language}
+                initialSubTab={safetySubTab}
+                navTimestamp={navTimestamp}
               />
             )}
 
@@ -218,6 +234,8 @@ export default function App() {
                 language={language}
                 isGate1Locked={gate1Status === 'locked'}
                 onOpenGate1={() => handleOpenGateAssessment(1)}
+                initialSubTab={freedomSubTab}
+                navTimestamp={navTimestamp}
               />
             )}
 
@@ -229,9 +247,13 @@ export default function App() {
                 annuityPlan={annuityPlan}
                 educationLegacy={educationLegacy}
                 onOpenPrinciplesModal={handleOpenPrinciplesModal}
+                onOpenInflationModal={() => setInflationModalOpen(true)}
+                onOpenAnnuityModal={() => setAnnuityModalOpen(true)}
+                onOpenLegacyEduModal={() => setLegacyEduModalOpen(true)}
                 currency={currency}
                 language={language}
                 initialSubTab={legacySubTab}
+                navTimestamp={navTimestamp}
               />
             )}
           </div>
@@ -352,6 +374,33 @@ export default function App() {
       <FinancialDataInputModal
         isOpen={financialInputModalOpen}
         onClose={() => setFinancialInputModalOpen(false)}
+      />
+
+      <InflationShieldModal
+        isOpen={inflationModalOpen}
+        onClose={() => setInflationModalOpen(false)}
+        items={inflationHedges}
+        onUpdate={setInflationHedges}
+        currency={currency}
+        language={language}
+      />
+
+      <RetirementAnnuityModal
+        isOpen={annuityModalOpen}
+        onClose={() => setAnnuityModalOpen(false)}
+        annuityPlan={annuityPlan}
+        onUpdate={setAnnuityPlan}
+        currency={currency}
+        language={language}
+      />
+
+      <LegacyEducationModal
+        isOpen={legacyEduModalOpen}
+        onClose={() => setLegacyEduModalOpen(false)}
+        educationLegacy={educationLegacy}
+        onUpdate={setEducationLegacy}
+        currency={currency}
+        language={language}
       />
     </div>
   );

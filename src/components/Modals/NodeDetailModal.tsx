@@ -1,13 +1,13 @@
 import React from 'react';
 import { X, ArrowRight, Shield, Flame, LineChart, CheckCircle2, TrendingUp } from 'lucide-react';
-import { FinancialNode, ScreenType, LegacySubTab, Currency, Language } from '../../types';
+import { FinancialNode, ScreenType, SubTabType, Currency, Language } from '../../types';
 import { translations } from '../../translations';
 import { formatCurrency } from '../../data/initialData';
 
 interface NodeDetailModalProps {
   node: FinancialNode | null;
   onClose: () => void;
-  onNavigateScreen: (screen: ScreenType, subTab?: LegacySubTab) => void;
+  onNavigateScreen: (screen: ScreenType, subTab?: SubTabType | any) => void;
   currency: Currency;
   language: Language;
 }

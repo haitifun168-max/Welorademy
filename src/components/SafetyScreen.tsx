@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Shield,
   Umbrella,
@@ -17,6 +17,7 @@ import {
   LegalStatusData,
   Currency,
   Language,
+  SafetySubTab,
 } from '../types';
 import { translations } from '../translations';
 import { formatCurrency } from '../data/initialData';
@@ -34,6 +35,8 @@ interface SafetyScreenProps {
   onOpenLegalModal: () => void;
   currency: Currency;
   language: Language;
+  initialSubTab?: SafetySubTab;
+  navTimestamp?: number;
 }
 
 export const SafetyScreen: React.FC<SafetyScreenProps> = ({
@@ -49,8 +52,42 @@ export const SafetyScreen: React.FC<SafetyScreenProps> = ({
   onOpenLegalModal,
   currency,
   language,
+  initialSubTab = 'emergency',
+  navTimestamp,
 }) => {
   const t = translations[language];
+  const [activeSubTab, setActiveSubTab] = useState<SafetySubTab>(initialSubTab);
+
+  const emergencyRef = useRef<HTMLDivElement>(null);
+  const insuranceRef = useRef<HTMLDivElement>(null);
+  const cashflowRef = useRef<HTMLDivElement>(null);
+  const debtRef = useRef<HTMLDivElement>(null);
+  const legalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setActiveSubTab(initialSubTab);
+    }
+  }, [initialSubTab, navTimestamp]);
+
+  useEffect(() => {
+    const refMap: Record<SafetySubTab, React.RefObject<HTMLDivElement | null>> = {
+      emergency: emergencyRef,
+      insurance: insuranceRef,
+      cashflow: cashflowRef,
+      debt: debtRef,
+      legal: legalRef,
+    };
+
+    const timer = setTimeout(() => {
+      const targetRef = refMap[activeSubTab];
+      if (targetRef && targetRef.current) {
+        targetRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 150);
+
+    return () => clearTimeout(timer);
+  }, [activeSubTab, navTimestamp]);
 
   // Emergency progress calculation
   const emergencyCurrent = currency === 'VND' ? emergencyFund.currentVND : emergencyFund.currentUSD;
@@ -67,6 +104,54 @@ export const SafetyScreen: React.FC<SafetyScreenProps> = ({
         <p className="text-sm text-slate-400 font-medium">
           {t.safetySubtitle}
         </p>
+      </div>
+
+      {/* Sub-Navigation Pills */}
+      <div className="flex flex-wrap items-center justify-center gap-2 sticky top-16 z-30 py-2 bg-[#0d1726]/80 backdrop-blur-md rounded-2xl border border-amber-500/20 px-4">
+        <button
+          onClick={() => setActiveSubTab('emergency')}
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${
+            activeSubTab === 'emergency'
+              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/60 shadow-lg ring-2 ring-amber-400/30 scale-105'
+              : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
+          }`}
+        >
+          <span>🛡️</span>
+          <span>{language === 'vi' ? 'Quỹ khẩn cấp & Nền móng' : 'Emergency Fund & Foundation'}</span>
+        </button>
+        <button
+          onClick={() => setActiveSubTab('insurance')}
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${
+            activeSubTab === 'insurance'
+              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/60 shadow-lg ring-2 ring-amber-400/30 scale-105'
+              : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
+          }`}
+        >
+          <span>☂️</span>
+          <span>{language === 'vi' ? 'Bảo hiểm & An toàn' : 'Insurance & Protection'}</span>
+        </button>
+        <button
+          onClick={() => setActiveSubTab('cashflow')}
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${
+            activeSubTab === 'cashflow'
+              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/60 shadow-lg ring-2 ring-amber-400/30 scale-105'
+              : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
+          }`}
+        >
+          <span>💼</span>
+          <span>{language === 'vi' ? 'Dòng tiền & Thu nhập' : 'Cash Flow & Income'}</span>
+        </button>
+        <button
+          onClick={() => setActiveSubTab('debt')}
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${
+            activeSubTab === 'debt'
+              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/60 shadow-lg ring-2 ring-amber-400/30 scale-105'
+              : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
+          }`}
+        >
+          <span>💳</span>
+          <span>{language === 'vi' ? 'Dòng tiền & Quản trị nợ' : 'Cash Flow & Debt Management'}</span>
+        </button>
       </div>
 
       {/* Main Flowchart / Connected Grid (Matching Image 2) */}
@@ -110,15 +195,29 @@ export const SafetyScreen: React.FC<SafetyScreenProps> = ({
         {/* TOP ROW: 3 Main Pillars */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
           {/* 1. Quỹ dự phòng (Emergency Fund) */}
-          <div className="p-6 rounded-2xl bg-[#121c2b] border border-amber-500/30 hover:border-amber-400/70 shadow-xl transition-all flex flex-col justify-between space-y-5 gold-glow-subtle">
+          <div
+            ref={emergencyRef}
+            className={`p-6 rounded-2xl bg-[#121c2b] border shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 ${
+              activeSubTab === 'emergency'
+                ? 'border-amber-400 ring-2 ring-amber-400/80 shadow-amber-500/20 scale-[1.02] bg-[#172436]'
+                : 'border-amber-500/30 hover:border-amber-400/70'
+            }`}
+          >
             <div className="space-y-4">
-              <div className="flex items-center space-x-3.5">
-                <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
-                  <Shield className="w-6 h-6" />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3.5">
+                  <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+                    <Shield className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-100 font-display">
+                    {t.emergencyFundTitle}
+                  </h3>
                 </div>
-                <h3 className="text-lg font-bold text-slate-100 font-display">
-                  {t.emergencyFundTitle}
-                </h3>
+                {activeSubTab === 'emergency' && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 animate-pulse">
+                    🎯 {language === 'vi' ? 'Đang chọn' : 'Active Focus'}
+                  </span>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -149,15 +248,29 @@ export const SafetyScreen: React.FC<SafetyScreenProps> = ({
           </div>
 
           {/* 2. Bảo hiểm (Insurance) */}
-          <div className="p-6 rounded-2xl bg-[#121c2b] border border-amber-500/30 hover:border-amber-400/70 shadow-xl transition-all flex flex-col justify-between space-y-5 gold-glow-subtle">
+          <div
+            ref={insuranceRef}
+            className={`p-6 rounded-2xl bg-[#121c2b] border shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 ${
+              activeSubTab === 'insurance'
+                ? 'border-amber-400 ring-2 ring-amber-400/80 shadow-amber-500/20 scale-[1.02] bg-[#172436]'
+                : 'border-amber-500/30 hover:border-amber-400/70'
+            }`}
+          >
             <div className="space-y-4">
-              <div className="flex items-center space-x-3.5">
-                <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
-                  <Umbrella className="w-6 h-6" />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3.5">
+                  <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+                    <Umbrella className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-100 font-display">
+                    {t.insuranceTitle}
+                  </h3>
                 </div>
-                <h3 className="text-lg font-bold text-slate-100 font-display">
-                  {t.insuranceTitle}
-                </h3>
+                {activeSubTab === 'insurance' && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 animate-pulse">
+                    🎯 {language === 'vi' ? 'Đang chọn' : 'Active Focus'}
+                  </span>
+                )}
               </div>
 
               <div className="space-y-2 text-xs">
@@ -185,15 +298,29 @@ export const SafetyScreen: React.FC<SafetyScreenProps> = ({
           </div>
 
           {/* 3. Dòng tiền ổn định (Stable Cash Flow) */}
-          <div className="p-6 rounded-2xl bg-[#121c2b] border border-amber-500/30 hover:border-amber-400/70 shadow-xl transition-all flex flex-col justify-between space-y-5 gold-glow-subtle">
+          <div
+            ref={cashflowRef}
+            className={`p-6 rounded-2xl bg-[#121c2b] border shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 ${
+              activeSubTab === 'cashflow'
+                ? 'border-amber-400 ring-2 ring-amber-400/80 shadow-amber-500/20 scale-[1.02] bg-[#172436]'
+                : 'border-amber-500/30 hover:border-amber-400/70'
+            }`}
+          >
             <div className="space-y-4">
-              <div className="flex items-center space-x-3.5">
-                <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
-                  <Briefcase className="w-6 h-6" />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3.5">
+                  <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+                    <Briefcase className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-100 font-display">
+                    {t.stableCashflowTitle}
+                  </h3>
                 </div>
-                <h3 className="text-lg font-bold text-slate-100 font-display">
-                  {t.stableCashflowTitle}
-                </h3>
+                {activeSubTab === 'cashflow' && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 animate-pulse">
+                    🎯 {language === 'vi' ? 'Đang chọn' : 'Active Focus'}
+                  </span>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -243,15 +370,29 @@ export const SafetyScreen: React.FC<SafetyScreenProps> = ({
         {/* BOTTOM ROW: 2 Supporting Pillars */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 relative z-10 max-w-4xl mx-auto">
           {/* 4. Quản trị nợ (Debt Management) */}
-          <div className="p-6 rounded-2xl bg-[#121c2b] border border-amber-500/30 hover:border-amber-400/70 shadow-xl transition-all flex flex-col justify-between space-y-5 gold-glow-subtle">
+          <div
+            ref={debtRef}
+            className={`p-6 rounded-2xl bg-[#121c2b] border shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 ${
+              activeSubTab === 'debt'
+                ? 'border-amber-400 ring-2 ring-amber-400/80 shadow-amber-500/20 scale-[1.02] bg-[#172436]'
+                : 'border-amber-500/30 hover:border-amber-400/70'
+            }`}
+          >
             <div className="space-y-4">
-              <div className="flex items-center space-x-3.5">
-                <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
-                  <CreditCard className="w-6 h-6" />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3.5">
+                  <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+                    <CreditCard className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-100 font-display">
+                    {t.debtMgmtTitle}
+                  </h3>
                 </div>
-                <h3 className="text-lg font-bold text-slate-100 font-display">
-                  {t.debtMgmtTitle}
-                </h3>
+                {activeSubTab === 'debt' && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 animate-pulse">
+                    🎯 {language === 'vi' ? 'Đang chọn' : 'Active Focus'}
+                  </span>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -282,7 +423,7 @@ export const SafetyScreen: React.FC<SafetyScreenProps> = ({
           </div>
 
           {/* 5. Legal & Will Status */}
-          <div className="p-6 rounded-2xl bg-[#121c2b] border border-amber-500/30 hover:border-amber-400/70 shadow-xl transition-all flex flex-col justify-between space-y-5 gold-glow-subtle">
+          <div ref={legalRef} className="p-6 rounded-2xl bg-[#121c2b] border border-amber-500/30 hover:border-amber-400/70 shadow-xl transition-all flex flex-col justify-between space-y-5 gold-glow-subtle">
             <div className="space-y-4">
               <div className="flex items-center space-x-3.5">
                 <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">

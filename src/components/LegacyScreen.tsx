@@ -1,24 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  TrendingUp,
+  Shield,
   Building2,
   Sparkles,
-  Shield,
   GraduationCap,
   FileText,
   Compass,
-  ArrowUpRight,
-  ChevronDown,
-  UserCheck,
+  TrendingUp,
+  Settings,
+  Target,
+  ChevronRight,
 } from 'lucide-react';
 import {
+  LegacySubTab,
   NetWorthMilestone,
   InflationHedgeItem,
   AnnuityPlanData,
   EducationLegacyData,
   Currency,
   Language,
-  LegacySubTab,
 } from '../types';
 import { translations } from '../translations';
 import { formatCurrency } from '../data/initialData';
@@ -29,9 +29,13 @@ interface LegacyScreenProps {
   annuityPlan: AnnuityPlanData;
   educationLegacy: EducationLegacyData;
   onOpenPrinciplesModal: (principleId?: string) => void;
+  onOpenInflationModal?: () => void;
+  onOpenAnnuityModal?: () => void;
+  onOpenLegacyEduModal?: () => void;
   currency: Currency;
   language: Language;
   initialSubTab?: LegacySubTab;
+  navTimestamp?: number;
 }
 
 export const LegacyScreen: React.FC<LegacyScreenProps> = ({
@@ -40,18 +44,46 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
   annuityPlan,
   educationLegacy,
   onOpenPrinciplesModal,
+  onOpenInflationModal,
+  onOpenAnnuityModal,
+  onOpenLegacyEduModal,
   currency,
   language,
   initialSubTab = 'growth',
+  navTimestamp,
 }) => {
   const t = translations[language];
   const [activeSubTab, setActiveSubTab] = useState<LegacySubTab>(initialSubTab);
 
-  React.useEffect(() => {
+  // Refs for smooth auto-scrolling to selected card
+  const growthRef = useRef<HTMLDivElement>(null);
+  const inflationRef = useRef<HTMLDivElement>(null);
+  const annuityRef = useRef<HTMLDivElement>(null);
+  const educationRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
     if (initialSubTab) {
       setActiveSubTab(initialSubTab);
     }
-  }, [initialSubTab]);
+  }, [initialSubTab, navTimestamp]);
+
+  useEffect(() => {
+    const refMap: Record<LegacySubTab, React.RefObject<HTMLDivElement | null>> = {
+      growth: growthRef,
+      inflation: inflationRef,
+      annuity: annuityRef,
+      education: educationRef,
+    };
+
+    const timer = setTimeout(() => {
+      const targetRef = refMap[activeSubTab];
+      if (targetRef && targetRef.current) {
+        targetRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 150);
+
+    return () => clearTimeout(timer);
+  }, [activeSubTab, navTimestamp]);
 
   const realEstate = inflationHedges.find((h) => h.id === 'real-estate') || inflationHedges[0];
   const gold = inflationHedges.find((h) => h.id === 'gold') || inflationHedges[1];
@@ -61,7 +93,7 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
       {/* Deep Teal / Emerald Atmospheric Background Pattern */}
       <div className="absolute inset-0 -z-10 opacity-35 bg-[radial-gradient(ellipse_at_top,rgba(18,60,74,0.6),transparent_70%)] pointer-events-none" />
 
-      {/* Top Header & Subtitle Matching Image 4 */}
+      {/* Top Header & Subtitle */}
       <div className="text-center space-y-2">
         <h2 className="text-2xl md:text-4xl font-bold font-display tracking-tight bg-gradient-to-r from-amber-200 via-amber-300 to-yellow-400 bg-clip-text text-transparent">
           {t.screenLegacy}
@@ -71,62 +103,80 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
         </p>
       </div>
 
-      {/* Sub-Navigation Pills (Matching Image 4) */}
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      {/* Sub-Navigation Pills */}
+      <div className="flex flex-wrap items-center justify-center gap-2 sticky top-16 z-30 py-2 bg-[#091b26]/80 backdrop-blur-md rounded-2xl border border-teal-500/20 px-4">
         <button
           onClick={() => setActiveSubTab('growth')}
-          className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${
             activeSubTab === 'growth'
-              ? 'bg-[#184e5e] text-amber-300 border border-teal-400/40 shadow-md'
+              ? 'bg-[#184e5e] text-amber-300 border border-teal-400/60 shadow-lg ring-2 ring-teal-400/30 scale-105'
               : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
           }`}
         >
-          {t.subnavNetWorthGrowth}
+          <span>📈</span>
+          <span>{t.subnavNetWorthGrowth}</span>
         </button>
         <button
           onClick={() => setActiveSubTab('inflation')}
-          className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${
             activeSubTab === 'inflation'
-              ? 'bg-[#184e5e] text-amber-300 border border-teal-400/40 shadow-md'
+              ? 'bg-[#184e5e] text-amber-300 border border-teal-400/60 shadow-lg ring-2 ring-teal-400/30 scale-105'
               : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
           }`}
         >
-          {t.subnavInflationShield}
+          <span>🛡️</span>
+          <span>{t.subnavInflationShield}</span>
         </button>
         <button
           onClick={() => setActiveSubTab('annuity')}
-          className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${
             activeSubTab === 'annuity'
-              ? 'bg-[#184e5e] text-amber-300 border border-teal-400/40 shadow-md'
+              ? 'bg-[#184e5e] text-amber-300 border border-teal-400/60 shadow-lg ring-2 ring-teal-400/30 scale-105'
               : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
           }`}
         >
-          {t.subnavRetirement}
+          <span>🏥</span>
+          <span>{t.subnavRetirement}</span>
         </button>
         <button
           onClick={() => setActiveSubTab('education')}
-          className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${
             activeSubTab === 'education'
-              ? 'bg-[#184e5e] text-amber-300 border border-teal-400/40 shadow-md'
+              ? 'bg-[#184e5e] text-amber-300 border border-teal-400/60 shadow-lg ring-2 ring-teal-400/30 scale-105'
               : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
           }`}
         >
-          {t.subnavLegacyEdu}
+          <span>🎓</span>
+          <span>{t.subnavLegacyEdu}</span>
         </button>
       </div>
 
-      {/* Main 2x2 Bento Grid Matching Image 4 */}
+      {/* Main Bento Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* CARD 1 (Top-Left, 7 cols): Tăng trưởng tài sản ròng lịch sử (2000 - 2050) */}
-        <div className="lg:col-span-7 p-6 rounded-2xl bg-[#091b26]/90 border border-teal-500/30 shadow-2xl flex flex-col justify-between space-y-4">
+        <div
+          ref={growthRef}
+          className={`lg:col-span-7 p-6 rounded-2xl bg-[#091b26]/90 border transition-all duration-300 flex flex-col justify-between space-y-4 ${
+            activeSubTab === 'growth'
+              ? 'border-amber-400/80 shadow-2xl ring-2 ring-amber-400/40 bg-[#0c2433]'
+              : 'border-teal-500/30 opacity-90'
+          }`}
+        >
           <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-            <h3 className="text-base font-bold text-slate-100 font-display">
-              {t.historicalNetWorth}
-            </h3>
+            <div className="flex items-center space-x-2">
+              <h3 className="text-base font-bold text-slate-100 font-display">
+                {t.historicalNetWorth}
+              </h3>
+              {activeSubTab === 'growth' && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 animate-pulse">
+                  🎯 {language === 'vi' ? 'Đang chọn' : 'Active Focus'}
+                </span>
+              )}
+            </div>
             <span className="text-xs text-teal-300 font-mono">2050: $10M+</span>
           </div>
 
-          {/* Interactive Historical SVG Chart */}
+          {/* Interactive SVG Chart */}
           <div className="h-60 w-full relative pt-2">
             <svg className="w-full h-full overflow-visible" viewBox="0 0 500 200">
               <defs>
@@ -149,13 +199,11 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
               <text x="5" y="105" fill="#64748b" fontSize="9">$3.5M</text>
               <text x="5" y="145" fill="#64748b" fontSize="9">$500k</text>
 
-              {/* Area Gradient Fill under line */}
               <path
                 d="M 50 145 C 110 140 160 130 210 105 C 270 85 340 60 400 50 C 440 38 460 25 475 20 L 475 175 L 50 175 Z"
                 fill="url(#cyanAreaGrad)"
               />
 
-              {/* Cyan Glowing Main Line */}
               <path
                 d="M 50 145 C 110 140 160 130 210 105 C 270 85 340 60 400 50 C 440 38 460 25 475 20"
                 stroke="#5eead4"
@@ -163,20 +211,15 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
                 fill="none"
               />
 
-              {/* Milestone Dots & Callouts matching Image 4 */}
-              {/* 2023: $3.5M Milestone */}
               <circle cx="210" cy="105" r="5" fill="#5eead4" stroke="#091b26" strokeWidth="2" />
               <text x="185" y="95" fill="#e2e8f0" fontSize="10" fontWeight="bold">2023: $3.5M</text>
 
-              {/* 2035: $7M Milestone */}
               <circle cx="340" cy="65" r="5" fill="#5eead4" stroke="#091b26" strokeWidth="2" />
               <text x="315" y="55" fill="#e2e8f0" fontSize="10" fontWeight="bold">2035: $7M</text>
 
-              {/* 2050: $10M+ Milestone */}
               <circle cx="475" cy="20" r="6" fill="#fde047" stroke="#091b26" strokeWidth="2" />
               <text x="415" y="15" fill="#fde047" fontSize="10" fontWeight="bold">2050: $10M+</text>
 
-              {/* X Axis Labels */}
               <text x="45" y="192" fill="#94a3b8" fontSize="9">2000</text>
               <text x="105" y="192" fill="#94a3b8" fontSize="9">2018</text>
               <text x="155" y="192" fill="#94a3b8" fontSize="9">2021</text>
@@ -188,7 +231,6 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
             </svg>
           </div>
 
-          {/* Current Total Net Worth Callout */}
           <div className="pt-2 text-center">
             <span className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-teal-500/10 border border-teal-400/30 text-teal-300 font-mono text-sm font-bold shadow-inner">
               <span>{t.currentTotalNetWorth}:</span>
@@ -200,11 +242,36 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
           </div>
         </div>
 
-        {/* CARD 2 (Top-Right, 5 cols): Phân tích Chống lạm phát (Inflation Hedge) */}
-        <div className="lg:col-span-5 p-6 rounded-2xl bg-[#091b26]/90 border border-teal-500/30 shadow-2xl space-y-4">
-          <h3 className="text-base font-bold text-slate-100 font-display border-b border-slate-800/80 pb-3">
-            {t.inflationAnalysis}
-          </h3>
+        {/* CARD 2 (Top-Right, 5 cols): Phân tích Chống lạm phát (Inflation Shield) */}
+        <div
+          ref={inflationRef}
+          className={`lg:col-span-5 p-6 rounded-2xl bg-[#091b26]/90 border transition-all duration-300 space-y-4 ${
+            activeSubTab === 'inflation'
+              ? 'border-amber-400/80 shadow-2xl ring-2 ring-amber-400/40 bg-[#0c2433]'
+              : 'border-teal-500/30 opacity-90'
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+            <div className="flex items-center space-x-2">
+              <h3 className="text-base font-bold text-slate-100 font-display">
+                {t.inflationAnalysis}
+              </h3>
+              {activeSubTab === 'inflation' && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 animate-pulse">
+                  🎯 {language === 'vi' ? 'Đang chọn' : 'Active Focus'}
+                </span>
+              )}
+            </div>
+            {onOpenInflationModal && (
+              <button
+                onClick={onOpenInflationModal}
+                className="px-3 py-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/40 text-teal-300 text-xs font-semibold flex items-center space-x-1 transition-all cursor-pointer"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>{language === 'vi' ? 'Cấu hình' : 'Configure'}</span>
+              </button>
+            )}
+          </div>
 
           {/* Subcard A: Real Estate */}
           <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
@@ -221,7 +288,6 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
                 </div>
               </div>
 
-              {/* Mini Real Estate Growth vs Inflation Bars */}
               <div className="flex items-end space-x-1.5 h-8">
                 <div className="w-2.5 h-6 bg-amber-400 rounded-xs" title="Real Estate Growth" />
                 <div className="w-2.5 h-3 bg-teal-400 rounded-xs" title="Inflation Rate" />
@@ -249,7 +315,6 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
                 </div>
               </div>
 
-              {/* Gold Sparkline */}
               <div className="w-24 h-7">
                 <svg className="w-full h-full overflow-visible" viewBox="0 0 100 30">
                   <path
@@ -265,13 +330,48 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
               {language === 'vi' ? gold.descriptionVi : gold.descriptionEn}
             </p>
           </div>
+
+          {onOpenInflationModal && (
+            <button
+              onClick={onOpenInflationModal}
+              className="w-full py-2 rounded-xl bg-gradient-to-r from-teal-600/30 to-emerald-600/30 hover:from-teal-600/50 hover:to-emerald-600/50 border border-teal-400/40 text-teal-200 text-xs font-bold transition-all text-center flex items-center justify-center space-x-1.5 cursor-pointer"
+            >
+              <Settings className="w-3.5 h-3.5 text-teal-300" />
+              <span>{language === 'vi' ? 'Mở máy tính & Cấu hình Lá chắn lạm phát' : 'Open Inflation Shield Calculator'}</span>
+            </button>
+          )}
         </div>
 
         {/* CARD 3 (Bottom-Left, 6 cols): Kế hoạch hưu trí (Niên kim) */}
-        <div className="lg:col-span-6 p-6 rounded-2xl bg-[#091b26]/90 border border-teal-500/30 shadow-2xl space-y-4">
-          <h3 className="text-base font-bold text-slate-100 font-display border-b border-slate-800/80 pb-3">
-            {t.annuityPlan}
-          </h3>
+        <div
+          ref={annuityRef}
+          className={`lg:col-span-6 p-6 rounded-2xl bg-[#091b26]/90 border transition-all duration-300 space-y-4 ${
+            activeSubTab === 'annuity'
+              ? 'border-amber-400/80 shadow-2xl ring-2 ring-amber-400/40 bg-[#0c2433]'
+              : 'border-teal-500/30 opacity-90'
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+            <div className="flex items-center space-x-2">
+              <h3 className="text-base font-bold text-slate-100 font-display">
+                {t.annuityPlan}
+              </h3>
+              {activeSubTab === 'annuity' && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 animate-pulse">
+                  🎯 {language === 'vi' ? 'Đang chọn' : 'Active Focus'}
+                </span>
+              )}
+            </div>
+            {onOpenAnnuityModal && (
+              <button
+                onClick={onOpenAnnuityModal}
+                className="px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-semibold flex items-center space-x-1 transition-all cursor-pointer"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>{language === 'vi' ? 'Cấu hình' : 'Configure'}</span>
+              </button>
+            )}
+          </div>
 
           <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-4">
             <div className="flex items-center space-x-3.5">
@@ -296,14 +396,49 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
           <p className="text-xs text-slate-400 leading-relaxed">
             {t.annuityDesc}
           </p>
+
+          {onOpenAnnuityModal && (
+            <button
+              onClick={onOpenAnnuityModal}
+              className="w-full py-2 rounded-xl bg-gradient-to-r from-amber-600/30 to-yellow-600/30 hover:from-amber-600/50 hover:to-yellow-600/50 border border-amber-400/40 text-amber-200 text-xs font-bold transition-all text-center flex items-center justify-center space-x-1.5 cursor-pointer"
+            >
+              <Settings className="w-3.5 h-3.5 text-amber-300" />
+              <span>{language === 'vi' ? 'Tính & Cấu hình Niên Kim Hưu Trí' : 'Calculate & Configure Annuity Plan'}</span>
+            </button>
+          )}
         </div>
 
         {/* CARD 4 (Bottom-Right, 6 cols): Kế hoạch Di sản & Giáo dục */}
-        <div className="lg:col-span-6 p-6 rounded-2xl bg-[#091b26]/90 border border-teal-500/30 shadow-2xl flex flex-col justify-between space-y-4">
+        <div
+          ref={educationRef}
+          className={`lg:col-span-6 p-6 rounded-2xl bg-[#091b26]/90 border transition-all duration-300 flex flex-col justify-between space-y-4 ${
+            activeSubTab === 'education'
+              ? 'border-amber-400/80 shadow-2xl ring-2 ring-amber-400/40 bg-[#0c2433]'
+              : 'border-teal-500/30 opacity-90'
+          }`}
+        >
           <div className="space-y-4">
-            <h3 className="text-base font-bold text-slate-100 font-display border-b border-slate-800/80 pb-3">
-              {t.legacyEducationPlan}
-            </h3>
+            <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+              <div className="flex items-center space-x-2">
+                <h3 className="text-base font-bold text-slate-100 font-display">
+                  {t.legacyEducationPlan}
+                </h3>
+                {activeSubTab === 'education' && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 animate-pulse">
+                    🎯 {language === 'vi' ? 'Đang chọn' : 'Active Focus'}
+                  </span>
+                )}
+              </div>
+              {onOpenLegacyEduModal && (
+                <button
+                  onClick={onOpenLegacyEduModal}
+                  className="px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-semibold flex items-center space-x-1 transition-all cursor-pointer"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  <span>{language === 'vi' ? 'Cấu hình' : 'Configure'}</span>
+                </button>
+              )}
+            </div>
 
             {/* Education Progress */}
             <div className="space-y-1.5">
@@ -344,16 +479,27 @@ export const LegacyScreen: React.FC<LegacyScreenProps> = ({
             </div>
           </div>
 
-          <button
-            onClick={() => onOpenPrinciplesModal()}
-            className="w-full py-2.5 px-4 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/30 hover:border-teal-400 text-teal-200 text-xs font-semibold tracking-wide transition-all text-center"
-          >
-            {t.viewPlanDetails}
-          </button>
+          <div className="flex items-center gap-2 pt-2">
+            {onOpenLegacyEduModal && (
+              <button
+                onClick={onOpenLegacyEduModal}
+                className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold transition-all text-center flex items-center justify-center space-x-1 cursor-pointer"
+              >
+                <Settings className="w-3.5 h-3.5 text-amber-400" />
+                <span>{language === 'vi' ? 'Quản lý Di Sản & Giáo Dục' : 'Manage Legacy & Education'}</span>
+              </button>
+            )}
+            <button
+              onClick={() => onOpenPrinciplesModal()}
+              className="py-2.5 px-4 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/30 hover:border-teal-400 text-teal-200 text-xs font-semibold tracking-wide transition-all text-center cursor-pointer"
+            >
+              {t.viewPlanDetails}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* BOTTOM FIRST PRINCIPLES BAR (Matching Image 4) */}
+      {/* BOTTOM FIRST PRINCIPLES BAR */}
       <div className="p-4 rounded-2xl bg-[#07131b]/95 border border-teal-500/40 shadow-2xl flex flex-wrap items-center justify-between gap-4">
         <div
           onClick={() => onOpenPrinciplesModal()}

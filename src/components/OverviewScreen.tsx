@@ -17,7 +17,7 @@ import {
   ScreenType,
   Currency,
   Language,
-  LegacySubTab,
+  SubTabType,
 } from '../types';
 import { translations } from '../translations';
 import { formatCurrency } from '../data/initialData';
@@ -26,7 +26,7 @@ interface OverviewScreenProps {
   nodes: FinancialNode[];
   transactions: TransactionItem[];
   onSelectNode: (node: FinancialNode) => void;
-  onNavigateScreen: (screen: ScreenType, subTab?: LegacySubTab) => void;
+  onNavigateScreen: (screen: ScreenType, subTab?: SubTabType | any) => void;
   currency: Currency;
   language: Language;
 }

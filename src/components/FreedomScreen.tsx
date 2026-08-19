@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Flame,
   TrendingUp,
@@ -15,6 +15,7 @@ import {
   AssetAllocationItem,
   Currency,
   Language,
+  FreedomSubTab,
 } from '../types';
 import { translations } from '../translations';
 import { formatCurrency, USD_TO_VND_RATE } from '../data/initialData';
@@ -28,6 +29,8 @@ interface FreedomScreenProps {
   language: Language;
   isGate1Locked?: boolean;
   onOpenGate1?: () => void;
+  initialSubTab?: FreedomSubTab;
+  navTimestamp?: number;
 }
 
 export const FreedomScreen: React.FC<FreedomScreenProps> = ({
@@ -39,8 +42,32 @@ export const FreedomScreen: React.FC<FreedomScreenProps> = ({
   language,
   isGate1Locked,
   onOpenGate1,
+  initialSubTab = 'fire',
+  navTimestamp,
 }) => {
   const t = translations[language];
+
+  const fireRef = useRef<HTMLDivElement>(null);
+  const passiveRef = useRef<HTMLDivElement>(null);
+
+  const [activeSubTab, setActiveSubTab] = useState<FreedomSubTab>(initialSubTab);
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setActiveSubTab(initialSubTab);
+    }
+  }, [initialSubTab, navTimestamp]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (activeSubTab === 'fire' && fireRef.current) {
+        fireRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (activeSubTab === 'passive' && passiveRef.current) {
+        passiveRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [activeSubTab, navTimestamp]);
 
   // Local state for interactive sliders
   const [currentAge, setCurrentAge] = useState(fireState.currentAge);
@@ -73,6 +100,32 @@ export const FreedomScreen: React.FC<FreedomScreenProps> = ({
         </p>
       </div>
 
+      {/* Sub-Navigation Pills */}
+      <div className="flex flex-wrap items-center justify-center gap-2 sticky top-16 z-30 py-2 bg-[#0d1726]/80 backdrop-blur-md rounded-2xl border border-amber-500/20 px-4">
+        <button
+          onClick={() => setActiveSubTab('fire')}
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${
+            activeSubTab === 'fire'
+              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/60 shadow-lg ring-2 ring-amber-400/30 scale-105'
+              : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
+          }`}
+        >
+          <span>🔥</span>
+          <span>{language === 'vi' ? 'Máy tính FIRE & Tăng trưởng' : 'FIRE Calculator & Growth'}</span>
+        </button>
+        <button
+          onClick={() => setActiveSubTab('passive')}
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${
+            activeSubTab === 'passive'
+              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/60 shadow-lg ring-2 ring-amber-400/30 scale-105'
+              : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
+          }`}
+        >
+          <span>💵</span>
+          <span>{language === 'vi' ? 'Thu nhập thụ động & Tỷ lệ SWR' : 'Passive Income & SWR'}</span>
+        </button>
+      </div>
+
       {/* Defense-First Warning Banner if Gate 1 is locked */}
       {isGate1Locked && (
         <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-950/80 via-red-950/70 to-slate-900 border border-amber-500/40 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
@@ -100,12 +153,24 @@ export const FreedomScreen: React.FC<FreedomScreenProps> = ({
 
       {/* Main 3-Column Bento Grid matching Image 3 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: Máy tính FIRE (FIRE Calculator) - 4 cols */}
-        <div className="lg:col-span-5 p-5 md:p-6 rounded-2xl bg-[#111e30] border border-amber-500/30 shadow-xl space-y-6 gold-glow-subtle">
+        {/* LEFT COLUMN: Máy tính FIRE (FIRE Calculator) - 5 cols */}
+        <div
+          ref={fireRef}
+          className={`lg:col-span-5 p-5 md:p-6 rounded-2xl bg-[#111e30] border transition-all duration-300 space-y-6 ${
+            activeSubTab === 'fire'
+              ? 'border-amber-400/90 shadow-2xl ring-2 ring-amber-400/50 bg-[#162740]'
+              : 'border-amber-500/30 opacity-90'
+          }`}
+        >
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <h3 className="text-base font-bold text-amber-300 font-display flex items-center gap-2">
               <Flame className="w-5 h-5 text-amber-400" />
               <span>{t.fireCalculator}</span>
+              {activeSubTab === 'fire' && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 animate-pulse">
+                  🎯 {language === 'vi' ? 'Đang chọn' : 'Active Focus'}
+                </span>
+              )}
             </h3>
             <span className="text-xs font-mono text-slate-400">Quy tắc 25x / 4% SWR</span>
           </div>
@@ -278,12 +343,28 @@ export const FreedomScreen: React.FC<FreedomScreenProps> = ({
         </div>
 
         {/* MIDDLE COLUMN: Thu nhập thụ động & Kế hoạch nghỉ hưu - 4 cols */}
-        <div className="lg:col-span-4 space-y-6">
+        <div
+          ref={passiveRef}
+          className={`lg:col-span-4 space-y-6 transition-all duration-300 ${
+            activeSubTab === 'passive'
+              ? 'ring-2 ring-amber-400/80 rounded-2xl p-1 bg-amber-500/10 shadow-2xl scale-[1.01]'
+              : ''
+          }`}
+        >
           {/* Top Middle Card: Thu nhập thụ động (Passive Income) */}
-          <div className="p-5 md:p-6 rounded-2xl bg-[#111e30] border border-amber-500/30 shadow-xl space-y-4 gold-glow-subtle">
-            <h3 className="text-base font-bold text-amber-300 font-display flex items-center gap-2 border-b border-slate-800 pb-3">
-              <DollarSign className="w-5 h-5 text-amber-400" />
-              <span>{t.passiveIncomeTitle}</span>
+          <div className={`p-5 md:p-6 rounded-2xl bg-[#111e30] border shadow-xl space-y-4 ${
+            activeSubTab === 'passive' ? 'border-amber-400/90 shadow-amber-500/20' : 'border-amber-500/30'
+          }`}>
+            <h3 className="text-base font-bold text-amber-300 font-display flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <DollarSign className="w-5 h-5 text-amber-400" />
+                <span>{t.passiveIncomeTitle}</span>
+              </div>
+              {activeSubTab === 'passive' && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 animate-pulse">
+                  🎯 {language === 'vi' ? 'Đang chọn' : 'Active Focus'}
+                </span>
+              )}
             </h3>
 
             <div className="grid grid-cols-2 gap-3 items-center">

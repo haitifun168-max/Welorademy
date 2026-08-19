@@ -22,7 +22,7 @@ import { translations } from '../translations';
 
 interface SidebarProps {
   currentScreen: ScreenType;
-  onNavigate: (screen: ScreenType, subTab?: LegacySubTab) => void;
+  onNavigate: (screen: ScreenType, subTab?: any) => void;
   language: Language;
   collapsed: boolean;
   onToggleCollapse: () => void;
@@ -129,11 +129,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             {!collapsed && expandedMenus.cashFlow && (
               <div className="pl-9 pr-2 py-1 space-y-1 text-[11px] text-slate-400">
-                <button onClick={() => onNavigate('safety')} className="block w-full text-left py-1 hover:text-amber-300">
-                  • {language === 'vi' ? 'Quỹ khẩn cấp & Bảo hiểm' : 'Emergency & Insurance'}
+                <button onClick={() => onNavigate('safety', 'emergency')} className="block w-full text-left py-1 hover:text-amber-300">
+                  • {language === 'vi' ? 'Quỹ khẩn cấp & Nền móng' : 'Emergency Fund & Foundation'}
                 </button>
-                <button onClick={() => onNavigate('safety')} className="block w-full text-left py-1 hover:text-amber-300">
-                  • {language === 'vi' ? 'Dòng tiền & Quản trị nợ' : 'Cash flow & Debt'}
+                <button onClick={() => onNavigate('safety', 'insurance')} className="block w-full text-left py-1 hover:text-amber-300">
+                  • {language === 'vi' ? 'Bảo hiểm & An toàn' : 'Insurance & Safety'}
+                </button>
+                <button onClick={() => onNavigate('safety', 'debt')} className="block w-full text-left py-1 hover:text-amber-300">
+                  • {language === 'vi' ? 'Dòng tiền & Quản trị nợ' : 'Cash Flow & Debt'}
                 </button>
               </div>
             )}
@@ -178,10 +181,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             {!collapsed && expandedMenus.investments && (
               <div className="pl-9 pr-2 py-1 space-y-1 text-[11px] text-slate-400">
-                <button onClick={() => onNavigate('freedom')} className="block w-full text-left py-1 hover:text-amber-300">
+                <button onClick={() => onNavigate('freedom', 'fire')} className="block w-full text-left py-1 hover:text-amber-300">
                   • {language === 'vi' ? 'Máy tính FIRE & Tăng trưởng' : 'FIRE Calculator & Growth'}
                 </button>
-                <button onClick={() => onNavigate('freedom')} className="block w-full text-left py-1 hover:text-amber-300">
+                <button onClick={() => onNavigate('freedom', 'passive')} className="block w-full text-left py-1 hover:text-amber-300">
                   • {language === 'vi' ? 'Thu nhập thụ động & Tỷ lệ SWR' : 'Passive Income & SWR'}
                 </button>
               </div>

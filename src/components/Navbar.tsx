@@ -20,7 +20,7 @@ import { AuthStore, UserProfile } from '../store/authStore';
 
 interface NavbarProps {
   currentScreen: ScreenType;
-  onNavigate: (screen: ScreenType, subTab?: LegacySubTab) => void;
+  onNavigate: (screen: ScreenType, subTab?: any) => void;
   language: Language;
   onLanguageChange: (lang: Language) => void;
   currency: Currency;

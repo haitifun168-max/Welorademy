@@ -1,5 +1,8 @@
 export type ScreenType = 'overview' | 'safety' | 'freedom' | 'legacy';
+export type SafetySubTab = 'emergency' | 'insurance' | 'cashflow' | 'debt' | 'legal';
+export type FreedomSubTab = 'fire' | 'passive';
 export type LegacySubTab = 'growth' | 'inflation' | 'annuity' | 'education';
+export type SubTabType = SafetySubTab | FreedomSubTab | LegacySubTab;
 
 export type Language = 'vi' | 'en';
 
@@ -18,7 +21,7 @@ export interface FinancialNode {
   percentage?: number;
   icon: string;
   targetScreen: ScreenType;
-  targetSubTab?: LegacySubTab;
+  targetSubTab?: SubTabType;
   x: number; // SVG coordinate percent
   y: number; // SVG coordinate percent
   descriptionVi: string;
